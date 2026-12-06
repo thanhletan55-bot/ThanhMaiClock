@@ -1,242 +1,443 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đồng hồ Kim & Báo thức</title>
-  <style>
-    body {
-      display: flex;
-      flex-direction: column; /* Xếp đồng hồ và bộ báo thức theo chiều dọc */
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      background: #f0f0f0;
-      margin: 0;
-      font-family: Arial, sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đồng Hồ Tròn Gia Đình & Trợ Lý Gemini</title>
+    <!-- Tải Tailwind CSS để tối ưu giao diện Responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ Inter hiện đại -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
 
-/* KHUNG ĐỒNG HỒ */
-    .clock {
-      width: 300px;
-      height: 300px;
-      border: 5px solid black;
-      border-radius: 20%;
-      position: relative;
-      padding: 20px;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
-      background: white;
-      margin-bottom: 25px; /* Tạo khoảng cách với hộp báo thức */
-    }
-    .clock-face {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform: translateY(-3px); 
-      background-image: url('https://github.com/thanhletan55-bot/ThanhMaiClock/raw/refs/heads/main/Peppy2026.jpg'); /* Thay ảnh của bạn ở đây */
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
-      border-radius: 20%;
-    }
+        /* ==================================================== */
+        /* CSS CHIẾC ĐỒNG HỒ MẶT TRÒN & KIM DẠ QUANG            */
+        /* ==================================================== */
+        .clock {
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1 / 1; /* Giữ chuẩn tỷ lệ mặt tròn 1:1 trên mọi màn hình */
+            border: 16px solid #18181b;
+            border-radius: 50%;
+            position: relative;
+            padding: 14px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2), inset 0 0 15px rgba(0, 0, 0, 0.15);
+            background: #ffffff;
+            margin: 0 auto;
+        }
 
-/* ---------------------------------------------------- */
-        /* CẤU TRÚC CHUNG CỦA KIM MẸ (Khung viền màu tối bên ngoài) */
-        /* ---------------------------------------------------- */
-        .hand {
-            background: #1a1a1a; /* Màu xám đen của thân kim */
+        @media (max-width: 420px) {
+            .clock {
+                max-width: 280px;
+                border-width: 12px;
+                padding: 10px;
+            }
+        }
+
+        .clock-face {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            border-radius: 50%;
+            transition: background-image 0.6s ease-in-out;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Lớp phủ mờ nhẹ giúp số và kim nổi bật trên mọi bức ảnh nền */
+        .clock-face::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 30%, rgba(0,0,0,0.35) 100%);
+            pointer-events: none;
+        }
+
+        /* Chốt tâm đồng hồ */
+        .center-pin {
             position: absolute;
             top: 50%;
-            right: 50%; 
-            transform-origin: 100%; 
+            left: 50%;
+            width: 14px;
+            height: 14px;
+            background: #18181b;
+            border: 2px solid #7fff00;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        /* CẤU TRÚC KIM MẸ */
+        .hand {
+            background: #18181b;
+            position: absolute;
+            top: 50%;
+            right: 50%;
+            transform-origin: 100%;
             transform: rotate(90deg);
-            transition: all 0.05s;
-            transition-timing-function: cubic-bezier(0.1, 2.7, 0.58, 1);
+            transition: transform 0.05s cubic-bezier(0.1, 2.7, 0.58, 1);
             border-radius: 4px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3); /* Tạo bóng đổ nhẹ cho kim nổi lên */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+            z-index: 10;
         }
 
-        /* KIM GIỜ: Mập và Ngắn */
-        .hour-hand { 
-            width: 30%;   
-            height: 12px;  /* Tăng độ mập lên một chút để thấy rõ vạch giữa */
-            margin-top: -6px; 
+        /* Kim giờ & Kim phút cân đối theo bán kính mặt đồng hồ tròn */
+        .hour-hand {
+            width: 28%;
+            height: 12px;
+            margin-top: -6px;
         }
 
-        /* KIM PHÚT: Thon và Dài */
-        .minute-hand { 
-            width: 45%;   
-            height: 8px;   /* Tăng độ mập lên một chút */
-            margin-top: -4px; 
+        .minute-hand {
+            width: 39%;
+            height: 8px;
+            margin-top: -4px;
         }
 
-        /* KIM GIÂY: Giữ nguyên mảnh mai */
-        .second-hand { 
-            width: 48%; 
-            height: 3px; 
-            background: #ff3b30; 
-            margin-top: -1.5px; 
+        .second-hand {
+            width: 43%;
+            height: 2.5px;
+            background: #ef4444;
+            margin-top: -1.25px;
+            z-index: 15;
         }
 
-        /* ---------------------------------------------------- */
-        /* PHẦN THÊM MỚI: TẠO VẠCH DẠ QUANG Ở GIỮA KIM GIỜ & PHÚT */
-        /* ---------------------------------------------------- */
-        
-        /* Cấu hình chung cho vạch dạ quang */
+        /* VẠCH DẠ QUANG PHÁT SÁNG Ở GIỮA KIM GIỜ & KIM PHÚT */
         .hour-hand::after, .minute-hand::after {
             content: '';
             position: absolute;
-            background: #7fff00; /* Màu xanh dạ quang (Chartreuse). Bạn có thể đổi thành #ccff00 hoặc #e6ffff (trắng xanh) */
+            background: #7fff00;
             top: 50%;
-            left: 4px;   /* Cách đầu kim một khoảng */
-            right: 8px;  /* Cách đuôi kim một khoảng gần tâm */
-            transform: translateY(-50%); /* Căn chính giữa theo chiều dọc */
+            left: 4px;
+            right: 8px;
+            transform: translateY(-50%);
             border-radius: 2px;
-            /* Tạo hiệu ứng phát sáng nhẹ bằng box-shadow */
-            box-shadow: 0 0 4px #7fff00; 
+            box-shadow: 0 0 6px #7fff00, 0 0 10px rgba(127, 255, 0, 0.6);
         }
 
-        /* Tùy chỉnh độ dày (chiều cao) riêng của vạch dạ quang để vừa với từng kim */
         .hour-hand::after {
-            height: 4px; /* Kim giờ to nên vạch dạ quang dày 4px (hai bên rìa đen còn lại 4px) */
+            height: 4px;
         }
 
         .minute-hand::after {
-            height: 2px; /* Kim phút nhỏ hơn nên vạch dạ quang dày 2px */
+            height: 2px;
         }
-  
-        /* CSS CÁC SỐ */
+
+        /* TỌA ĐỘ CÁC CON SỐ ĐỀU ĐẶN THEO ĐƯỜNG TRÒN CHUẨN */
         .number {
             position: absolute;
-            font-size: 24px;
+            font-size: clamp(16px, 4vw, 21px);
             transform: translate(-50%, -50%);
-            font-weight: bold;
-        }
-        .number1  { top: 12%; left: 72%; }
-        .number2  { top: 28%; left: 88%; }
-        .number3  { top: 50%; left: 95%; }
-        .number4  { top: 73%; left: 89%; }
-        .number5  { top: 89%; left: 73%; }
-        .number6  { top: 95%; left: 50%; }
-        .number7  { top: 89%; left: 28%; }
-        .number8  { top: 73%; left: 11%; }
-        .number9  { top: 50%; left: 5%; }
-        .number10 { top: 30%; left: 12%; }
-        .number11 { top: 12%; left: 28%; }
-        .number12 { top: 5%; left: 50%; }
-
-        /* KHUNG CHỮ NHẬT BÁO THỨC */
-        .alarm-container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            text-align: center;
-            width: 320px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+            z-index: 5;
+            user-select: none;
         }
 
-        .alarm-inputs {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 15px;
+        .number1  { top: 13.6%; left: 71.0%; }
+        .number2  { top: 29.0%; left: 86.4%; }
+        .number3  { top: 50.0%; left: 92.0%; }
+        .number4  { top: 71.0%; left: 86.4%; }
+        .number5  { top: 86.4%; left: 71.0%; }
+        .number6  { top: 92.0%; left: 50.0%; }
+        .number7  { top: 86.4%; left: 29.0%; }
+        .number8  { top: 71.0%; left: 13.6%; }
+        .number9  { top: 50.0%; left: 8.0%;  }
+        .number10 { top: 29.0%; left: 13.6%; }
+        .number11 { top: 13.6%; left: 29.0%; }
+        .number12 { top: 8.0%;  left: 50.0%; }
+
+        /* Hiệu ứng rung khi chuông báo thức reo */
+        @keyframes ringShake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-2deg); }
+            40% { transform: rotate(2deg); }
+            60% { transform: rotate(-2deg); }
+            80% { transform: rotate(2deg); }
+        }
+        .ringing {
+            animation: ringShake 0.4s infinite;
+            border-color: #ef4444;
         }
 
-        .alarm-inputs select {
-            padding: 8px;
-            font-size: 16px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-            width: 70px;
+        /* Tùy chỉnh thanh cuộn khung chat */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
         }
 
-        .btn {
-            padding: 10px 15px;
-            font-size: 14px;
-            font-weight: bold;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 5px;
-            transition: background 0.2s;
+        /* Hiệu ứng dấu chấm đang gõ của Gemini */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
         }
-
-        .btn-set { background-color: #4CAF50; color: white; }
-        .btn-set:hover { background-color: #45a049; }
-
-        .btn-stop { background-color: #f44336; color: white; display: none; } /* Mặc định ẩn nút tắt chuông */
-        .btn-stop:hover { background-color: #da190b; }
-
-        .alarm-status {
-            margin-top: 10px;
-            font-size: 14px;
-            color: #555;
-            font-style: italic;
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
         }
     </style>
 </head>
-<body>
+<body class="p-4 md:p-8 flex items-center justify-center">
 
-    <div class="clock">
-        <div class="clock-face">
-            <div class="number number1">1</div>
-            <div class="number number2">2</div>
-            <div class="number number3">3</div>
-            <div class="number number4">4</div>
-            <div class="number number5">5</div>
-            <div class="number number6">6</div>
-            <div class="number number7">7</div>
-            <div class="number number8">8</div>
-            <div class="number number9">9</div>
-            <div class="number number10">10</div>
-            <div class="number number11">11</div>
-            <div class="number number12">12</div>
+    <!-- CONTAINER CHÍNH 2 CỘT (Xếp dọc trên mobile, nằm cạnh nhau trên máy tính/tablet) -->
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- ==================================================== -->
+        <!-- CỘT TRÁI: ĐỒNG HỒ MẶT TRÒN & BẢNG ĐIỀU KHIỂN BÁO THỨC    -->
+        <!-- ==================================================== -->
+        <section class="lg:col-span-5 bg-white/90 backdrop-blur-md rounded-3xl shadow-xl p-6 flex flex-col items-center justify-between border border-white">
             
-            <div class="hand hour-hand" id="hour-hand"></div>
-            <div class="hand minute-hand" id="minute-hand"></div>
-            <div class="hand second-hand" id="second-hand"></div>
+            <!-- Nhãn hiển thị chủ đề ảnh nền hiện tại -->
+            <div class="w-full flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đồng Hồ Gia Đình</span>
+                <span id="bg-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
+                    ☀️ Sáng: Ảnh Cha
+                </span>
+            </div>
 
-        </div>
-    </div>
+            <!-- MẶT ĐỒNG HỒ TRÒN -->
+            <div class="w-full my-2 flex justify-center">
+                <div class="clock" id="clock-container">
+                    <div class="clock-face" id="clock-face">
+                        <div class="number number1">1</div>
+                        <div class="number number2">2</div>
+                        <div class="number number3">3</div>
+                        <div class="number number4">4</div>
+                        <div class="number number5">5</div>
+                        <div class="number number6">6</div>
+                        <div class="number number7">7</div>
+                        <div class="number number8">8</div>
+                        <div class="number number9">9</div>
+                        <div class="number number10">10</div>
+                        <div class="number number11">11</div>
+                        <div class="number number12">12</div>
 
-    <div class="alarm-container">
-        <h3>Hẹn Giờ Báo Thức</h3>
-        <div class="alarm-inputs">
-            <select id="alarm-hour">
-                <option value="" disabled selected>Giờ</option>
-            </select>
-            <select id="alarm-minute">
-                <option value="" disabled selected>Phút</option>
-            </select>
-        </div>
-        <button class="btn btn-set" onclick="setAlarm()">Đặt Báo Thức</button>
-        <button class="btn btn-stop" id="stop-btn" onclick="stopAlarm()">Tắt Chuông</button>
-        <div class="alarm-status" id="alarm-status">Chưa đặt báo thức</div>
-    </div>
-/*====================================================================*/
-    <audio id="alarm-audio" src="https://github.com/thanhletan55-bot/ThanhMaiClock/raw/refs/heads/main/chucngungonlop2.mp3" loop></audio>
+                        <div class="hand hour-hand" id="hour-hand"></div>
+                        <div class="hand minute-hand" id="minute-hand"></div>
+                        <div class="hand second-hand" id="second-hand"></div>
+                        <div class="center-pin"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KHUNG CHỮ NHẬT ĐIỀU KHIỂN & BÁO THỨC -->
+            <div class="w-full bg-slate-50 rounded-2xl p-5 mt-5 border border-slate-200/80 shadow-inner">
+                
+                <!-- Nút Đổi Ảnh Nền Gia Đình -->
+                <button onclick="changeNextBackground()" class="w-full py-2.5 px-4 mb-4 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>📸 Đổi Ảnh Nền Gia Đình</span>
+                </button>
+
+                <div class="border-t border-slate-200 pt-4 text-center">
+                    <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">⏰ Hẹn Giờ Báo Thức</h3>
+                    
+                    <!-- Ô chọn Giờ & Phút -->
+                    <div class="flex items-center justify-center gap-3 mb-4">
+                        <select id="alarm-hour" aria-label="Chọn giờ báo thức" class="w-24 p-2.5 text-center text-base font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm cursor-pointer">
+                            <option value="" disabled selected>Giờ</option>
+                        </select>
+                        <span class="text-xl font-bold text-slate-400">:</span>
+                        <select id="alarm-minute" aria-label="Chọn phút báo thức" class="w-24 p-2.5 text-center text-base font-semibold bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm cursor-pointer">
+                            <option value="" disabled selected>Phút</option>
+                        </select>
+                    </div>
+
+                    <!-- Các nút thao tác Báo thức -->
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button onclick="setAlarm()" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer">
+                            Đặt Báo Thức
+                        </button>
+                        <button id="stop-btn" onclick="stopAlarm()" class="hidden px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold rounded-xl shadow-md animate-bounce transition-all active:scale-95 cursor-pointer">
+                            🔕 Tắt Chuông
+                        </button>
+                    </div>
+
+                    <!-- Thông báo trạng thái báo thức -->
+                    <div id="alarm-status" class="mt-3 text-sm font-medium text-slate-500">
+                        Chưa đặt báo thức
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- CỘT PHẢI: KHUNG CHAT TƯƠNG TÁC CÙNG GEMINI           -->
+        <!-- ==================================================== -->
+        <section class="lg:col-span-7 bg-white rounded-3xl shadow-xl border border-slate-100 flex flex-col h-[580px] lg:h-auto min-h-[550px] overflow-hidden">
+            
+            <!-- Header Khung Chat -->
+            <header class="px-6 py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl shadow-inner">
+                        ✨
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base md:text-lg leading-tight">Trò chuyện cùng Gemini ✨</h2>
+                        <p class="text-xs text-indigo-100 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                            Sẵn sàng hỗ trợ & đồng bộ thời gian thực
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Nút xóa lịch sử chat -->
+                <button onclick="clearChatHistory()" title="Xóa lịch sử trò chuyện" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-medium text-white transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Xóa chat</span>
+                </button>
+            </header>
+
+            <!-- Khu vực hiển thị lịch sử tin nhắn -->
+            <div id="chat-messages" class="flex-1 p-5 overflow-y-auto chat-scroll space-y-4 bg-slate-50/60">
+                <!-- Tin nhắn chào mừng mặc định -->
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+                        G
+                    </div>
+                    <div class="bg-white border border-slate-200/80 text-slate-700 rounded-2xl rounded-tl-none px-4 py-3 text-sm leading-relaxed shadow-sm max-w-[85%]">
+                        Xin chào! Mình là <strong>Gemini</strong> ✨. Mình đang đồng bộ trực tiếp với chiếc đồng hồ Oval gia đình của bạn. Bạn cần mình nhắc nhở công việc, gợi ý lời chúc cho gia đình hay trò chuyện gì hôm nay nào?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hiệu ứng Gemini đang suy nghĩ (Mặc định ẩn) -->
+            <div id="typing-indicator" class="hidden px-6 py-2 bg-slate-50/60">
+                <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2 text-xs text-slate-500 shadow-sm">
+                    <span class="font-medium text-indigo-600">Gemini đang suy nghĩ</span>
+                    <span class="flex gap-1">
+                        <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full typing-dot"></span>
+                        <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full typing-dot"></span>
+                        <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full typing-dot"></span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Khu vực nhập tin nhắn -->
+            <footer class="p-4 bg-white border-t border-slate-100">
+                <form id="chat-form" onsubmit="handleSendMessage(event)" class="flex items-center gap-2.5">
+                    <input 
+                        type="text" 
+                        id="chat-input" 
+                        placeholder="Nhập tin nhắn hỏi Gemini (Ví dụ: Mấy giờ rồi? Gợi ý lời chúc buổi tối)..." 
+                        autocomplete="off"
+                        class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200/70 focus:bg-white text-slate-800 text-sm rounded-2xl border border-transparent focus:border-indigo-400 focus:outline-none transition-all"
+                    >
+                    <button 
+                        type="submit" 
+                        id="send-btn"
+                        class="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold text-sm rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    >
+                        <span>Gửi</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </form>
+            </footer>
+
+        </section>
+    </main>
+
+    <!-- Âm thanh chuông báo thức -->
+    <audio id="alarm-audio" src="chucngungonlop2.mp3" loop></audio>
 
     <script>
-        // Tự động tạo danh sách 00-23 giờ và 00-59 phút vào ô Select
+        // ====================================================
+        // 1. QUẢN LÝ ẢNH NỀN GIA ĐÌNH (CHA - MẸ - CON)
+        // ====================================================
+        // Bạn có thể thay thế 3 URL bên dưới bằng link Raw GitHub ảnh gia đình thật của bạn
+        const familyThemes = [
+            {
+                label: "☀️ Sáng: Ảnh Cha",
+                url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                label: "🌤️ Trưa: Ảnh Mẹ",
+                url: "Peppy2026.jpg"
+            },
+            {
+                label: "🌙 Tối: Ảnh Con",
+                url: "Peppy_20220831_072931.jpg"
+            }
+        ];
+
+        let currentImageIndex = 0;
+        const clockFace = document.getElementById('clock-face');
+        const bgBadge = document.getElementById('bg-badge');
+
+        function applyBackground(index) {
+            currentImageIndex = index;
+            const theme = familyThemes[currentImageIndex];
+            clockFace.style.backgroundImage = `url('${theme.url}')`;
+            bgBadge.innerText = theme.label;
+        }
+
+        // Đổi ảnh thủ công khi bấm nút
+        function changeNextBackground() {
+            const nextIndex = (currentImageIndex + 1) % familyThemes.length;
+            applyBackground(nextIndex);
+        }
+
+        // Tự động đổi ảnh theo khung giờ thực tế
+        function autoChangeBackgroundByTime() {
+            const currentHour = new Date().getHours();
+            if (currentHour >= 5 && currentHour < 12) {
+                applyBackground(0); // Sáng: Cha
+            } else if (currentHour >= 12 && currentHour < 18) {
+                applyBackground(1); // Trưa/Chiều: Mẹ
+            } else {
+                applyBackground(2); // Tối: Con
+            }
+        }
+
+        // Khởi chạy kiểm tra ảnh nền theo thời gian
+        autoChangeBackgroundByTime();
+        setInterval(autoChangeBackgroundByTime, 900000); // Kiểm tra lại mỗi 15 phút
+
+
+        // ====================================================
+        // 2. LOGIC ĐỒNG HỒ KIM & HỆ THỐNG BÁO THỨC
+        // ====================================================
         const hourSelect = document.getElementById('alarm-hour');
         const minuteSelect = document.getElementById('alarm-minute');
-
-        for (let i = 0; i < 24; i++) {
-            let hr = i < 10 ? '0' + i : i;
-            hourSelect.options[hourSelect.options.length] = new Option(hr, hr);
-        }
-        for (let i = 0; i < 60; i++) {
-            let min = i < 10 ? '0' + i : i;
-            minuteSelect.options[minuteSelect.options.length] = new Option(min, min);
-        }
-
-        // Biến lưu trữ thời gian báo thức đã đặt
-        let alarmTime = null;
         const alarmAudio = document.getElementById('alarm-audio');
         const stopBtn = document.getElementById('stop-btn');
         const alarmStatus = document.getElementById('alarm-status');
+        const clockContainer = document.getElementById('clock-container');
 
-        // HÀM CHẠY ĐỒNG HỒ (Cập nhật mỗi giây)
+        // Tạo danh sách 00-23 giờ và 00-59 phút
+        for (let i = 0; i < 24; i++) {
+            const hr = i < 10 ? '0' + i : '' + i;
+            hourSelect.options[hourSelect.options.length] = new Option(hr, hr);
+        }
+        for (let i = 0; i < 60; i++) {
+            const min = i < 10 ? '0' + i : '' + i;
+            minuteSelect.options[minuteSelect.options.length] = new Option(min, min);
+        }
+
+        let alarmTime = null;
+        let isRinging = false;
+
         function setClock() {
             const now = new Date();
             const seconds = now.getSeconds();
@@ -248,58 +449,224 @@
             const minuteDeg = ((minutes / 60) * 360) + ((seconds / 60) * 6) + 90;
             const hourDeg = ((hours / 12) * 360) + ((minutes / 60) * 30) + 90;
 
-            document.getElementById("second-hand").style.transform = `rotate(${secondDeg}deg)`;
-            document.getElementById("minute-hand").style.transform = `rotate(${minuteDeg}deg)`;
-            document.getElementById("hour-hand").style.transform = `rotate(${hourDeg}deg)`;
+            document.getElementById('second-hand').style.transform = `rotate(${secondDeg}deg)`;
+            document.getElementById('minute-hand').style.transform = `rotate(${minuteDeg}deg)`;
+            document.getElementById('hour-hand').style.transform = `rotate(${hourDeg}deg)`;
 
-            // KIỂM TRA BÁO THỨC
-            // Định dạng thời gian hiện tại thành chuỗi "HH:MM" để so sánh
-            let currentHour = hours < 10 ? '0' + hours : hours;
-            let currentMinute = minutes < 10 ? '0' + minutes : minutes;
-            let currentTime = `${currentHour}:${currentMinute}`;
+            // Kiểm tra báo thức
+            const currentHour = hours < 10 ? '0' + hours : '' + hours;
+            const currentMinute = minutes < 10 ? '0' + minutes : '' + minutes;
+            const currentTime = `${currentHour}:${currentMinute}`;
 
-            if (alarmTime === currentTime) {
+            if (alarmTime === currentTime && !isRinging) {
                 playAlarm();
             }
         }
 
-        // HÀM ĐẶT BÁO THỨC
         function setAlarm() {
             const selectedHour = hourSelect.value;
             const selectedMinute = minuteSelect.value;
 
-            if (selectedHour === "" || selectedMinute === "") {
-                alert("Vui lòng chọn đầy đủ Giờ và Phút!");
+            if (!selectedHour || !selectedMinute) {
+                // Thay thế alert() bằng thông báo trực quan trên giao diện
+                alarmStatus.innerText = "⚠️ Vui lòng chọn đầy đủ Giờ và Phút!";
+                alarmStatus.className = "mt-3 text-sm font-semibold text-amber-600";
                 return;
             }
 
             alarmTime = `${selectedHour}:${selectedMinute}`;
-            alarmStatus.innerText = `Đã hẹn giờ lúc: ${alarmTime}`;
-            alarmStatus.style.color = "#4CAF50";
+            isRinging = false;
+            alarmStatus.innerText = `✅ Đã hẹn báo thức lúc: ${alarmTime}`;
+            alarmStatus.className = "mt-3 text-sm font-semibold text-emerald-600";
         }
 
-        // HÀM KÍCH HOẠT CHUÔNG
         function playAlarm() {
-            alarmAudio.play();
-            stopBtn.style.display = "inline-block"; // Hiện nút tắt chuông
-            alarmStatus.innerText = "⏰ ĐẾN GIỜ RỒI!!! ⏰";
-            alarmStatus.style.color = "#f44336";
+            isRinging = true;
+            alarmAudio.play().catch(err => console.warn("Trình duyệt chặn tự động phát âm thanh:", err));
+            stopBtn.classList.remove('hidden');
+            stopBtn.classList.add('inline-block');
+            clockContainer.classList.add('ringing');
+            alarmStatus.innerText = "⏰ ĐẾN GIỜ BÁO THỨC RỒI!!!";
+            alarmStatus.className = "mt-3 text-sm font-bold text-rose-600";
         }
 
-        // HÀM TẮT CHUÔNG
         function stopAlarm() {
             alarmAudio.pause();
-            alarmAudio.currentTime = 0; // Reset nhạc về từ đầu
-            stopBtn.style.display = "none"; // Ẩn nút tắt chuông
-            alarmTime = null; // Hủy khung giờ đã hẹn để không lặp lại
+            alarmAudio.currentTime = 0;
+            isRinging = false;
+            alarmTime = null;
+            stopBtn.classList.add('hidden');
+            stopBtn.classList.remove('inline-block');
+            clockContainer.classList.remove('ringing');
             alarmStatus.innerText = "Chưa đặt báo thức";
-            alarmStatus.style.color = "#555";
-            hourSelect.value = ""; // Reset ô chọn
+            alarmStatus.className = "mt-3 text-sm font-medium text-slate-500";
+            hourSelect.value = "";
             minuteSelect.value = "";
         }
 
         setInterval(setClock, 1000);
         setClock();
+
+
+        // ====================================================
+        // 3. TÍCH HỢP KHUNG CHAT THÔNG MINH VỚI GEMINI API
+        // ====================================================
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // Lưu lịch sử hội thoại để Gemini nhớ ngữ cảnh
+        let conversationHistory = [];
+
+        // Định dạng cơ bản văn bản phản hồi của Gemini (in đậm, xuống dòng)
+        function formatMessageText(text) {
+            const escaped = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+            return escaped
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        // Thêm bong bóng tin nhắn lên giao diện
+        function appendMessage(role, text) {
+            const wrapper = document.createElement('div');
+            
+            if (role === 'user') {
+                wrapper.className = "flex items-start justify-end gap-3";
+                wrapper.innerHTML = `
+                    <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm leading-relaxed shadow-sm max-w-[85%]">
+                        ${formatMessageText(text)}
+                    </div>
+                `;
+            } else {
+                wrapper.className = "flex items-start gap-3";
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+                        G
+                    </div>
+                    <div class="bg-white border border-slate-200/80 text-slate-700 rounded-2xl rounded-tl-none px-4 py-3 text-sm leading-relaxed shadow-sm max-w-[85%]">
+                        ${formatMessageText(text)}
+                    </div>
+                `;
+            }
+
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Gọi Gemini API với cơ chế Exponential Backoff chống nghẽn mạng
+        async function callGeminiAPI(userPrompt) {
+            const apiKey = ""; // Môi trường thực thi tự động cung cấp API Key
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            // Lấy thông tin thời gian thực & trạng thái đồng hồ để cấp ngữ cảnh cho Gemini
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateString = now.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const currentAlarmInfo = alarmTime 
+                ? `Người dùng đang đặt báo thức lúc ${alarmTime}${isRinging ? ' (chuông đang reo!)' : ''}.` 
+                : 'Hiện tại người dùng chưa đặt báo thức nào.';
+            const currentBgInfo = familyThemes[currentImageIndex].label;
+
+            const systemInstructionText = `Bạn là trợ lý ảo Gemini thân thiện, ấm áp và tinh tế, được tích hợp ngay bên cạnh chiếc đồng hồ kim mặt tròn gia đình của người dùng.
+Thông tin thời gian thực từ đồng hồ hiện tại:
+- Thời gian hiện tại: ${timeString}, ${dateString}.
+- Trạng thái báo thức: ${currentAlarmInfo}
+- Ảnh nền đồng hồ đang hiển thị: ${currentBgInfo}.
+
+Hãy trả lời bằng tiếng Việt tự nhiên, ngắn gọn, súc tích và hữu ích. Nếu người dùng hỏi giờ, hỏi về báo thức hoặc nhờ gợi ý lời chúc/nhắc nhở cho gia đình, hãy tận dụng thông tin đồng hồ ở trên để trả lời thật thông minh.`;
+
+            // Đưa tin nhắn mới vào lịch sử hội thoại
+            conversationHistory.push({
+                role: "user",
+                parts: [{ text: userPrompt }]
+            });
+
+            const payload = {
+                contents: conversationHistory,
+                systemInstruction: {
+                    parts: [{ text: systemInstructionText }]
+                }
+            };
+
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (replyText) {
+                        conversationHistory.push({
+                            role: "model",
+                            parts: [{ text: replyText }]
+                        });
+                        return replyText;
+                    } else {
+                        throw new Error("Không nhận được nội dung phản hồi hợp lệ.");
+                    }
+                } catch (error) {
+                    if (attempt === delays.length) {
+                        // Xóa tin nhắn lỗi khỏi lịch sử để tránh kẹt hội thoại
+                        conversationHistory.pop();
+                        return "Xin lỗi, kết nối với Gemini đang tạm gián đoạn. Bạn vui lòng thử gửi lại nhé!";
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+            }
+        }
+
+        // Xử lý sự kiện gửi tin nhắn
+        async function handleSendMessage(event) {
+            event.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            // Hiển thị tin nhắn người dùng và khóa tạm nút gửi
+            appendMessage('user', text);
+            chatInput.value = '';
+            chatInput.disabled = true;
+            sendBtn.disabled = true;
+            typingIndicator.classList.remove('hidden');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Gọi Gemini phản hồi
+            const reply = await callGeminiAPI(text);
+
+            // Ẩn hiệu ứng đang gõ và hiển thị câu trả lời
+            typingIndicator.classList.add('hidden');
+            appendMessage('model', reply);
+            chatInput.disabled = false;
+            sendBtn.disabled = false;
+            chatInput.focus();
+        }
+
+        // Xóa lịch sử cuộc trò chuyện
+        function clearChatHistory() {
+            conversationHistory = [];
+            chatMessages.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+                        G
+                    </div>
+                    <div class="bg-white border border-slate-200/80 text-slate-700 rounded-2xl rounded-tl-none px-4 py-3 text-sm leading-relaxed shadow-sm max-w-[85%]">
+                        Lịch sử trò chuyện đã được làm mới! Mình có thể giúp gì tiếp cho bạn hôm nay? ✨
+                    </div>
+                </div>
+            `;
+        }
     </script>
 </body>
 </html>
